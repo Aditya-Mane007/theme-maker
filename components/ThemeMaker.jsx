@@ -25,8 +25,8 @@ function Header({ m }) {
   );
 }
 
-export default function ThemeMaker() {
-  const m = useMaker();
+export default function ThemeMaker({ live }) {
+  const m = useMaker(live);
   return <>
     <Header m={m} />
     <div className="cols" id="cols" hidden={m.view === 'code'}><Settings m={m} top={top} /><Preview m={m} /></div>

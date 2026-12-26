@@ -1,14 +1,11 @@
 'use client';
-import dynamic from 'next/dynamic';
+import { useSyncExternalStore } from 'react';
+import ThemeMaker from '../components/ThemeMaker';
 
-// The theme lives in this browser's storage, so the server sends only this introduction, which search engines can also read.
-const Intro = () => (
-  <main className="pad">
-    <h1>Theme maker</h1>
-    <p>Make a color theme for your website or app. Pick your colors and see right away if they go together, then choose fonts, spacing, corners, shadows and buttons. Preview everything on real screens in light and dark mode, and copy the code for shadcn/ui, Tailwind CSS, Material UI, Bootstrap, Chakra UI, Ant Design or plain CSS.</p>
-    <p role="status">Loading Theme maker…</p>
-  </main>
-);
-const ThemeMaker = dynamic(() => import('../components/ThemeMaker'), { ssr: false, loading: Intro });
+const never = () => () => {};
 
-export default function Page() { return <ThemeMaker />; }
+// The server sends the whole app with the default theme, so it can be read without JavaScript. The browser then starts a fresh one with the saved theme.
+export default function Page() {
+  const live = useSyncExternalStore(never, () => true, () => false);
+  return <ThemeMaker key={live} live={live} />;
+}
