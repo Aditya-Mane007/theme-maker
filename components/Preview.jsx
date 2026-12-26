@@ -69,8 +69,15 @@ export default function Preview({ m }) {
   const [zoom, setZoom] = useState(1), percent = Math.round(zoom * 100), box = useRef(null), page = pages.find(p => p.id === m.page), docs = page.group === 'Design', view = page.part ? 'parts' : docs && m.demo ? 'over' : page.id;
   const [device, setDevice] = useState(0), [fresh, setFresh] = useState(0), sample = !docs || m.demo;
   const spread = view === 'app' && !device, wide = spread ? 2400 : devices[device][1]; // the App cards sit side by side on a wide board you scroll around
-  const fit = () => setZoom(sample ? Math.min(1, (box.current.clientWidth - 48) / wide) : 1); // 48 = the padding on both sides
-  useLayoutEffect(() => { spread ? setZoom(1) : fit(); }, [device, sample, spread]);
+  const auto = useRef(true); // false once someone picks their own zoom, so resizing the window leaves it alone
+  const fit = () => { auto.current = true; setZoom(sample ? Math.min(1, (box.current.clientWidth - 48) / wide) : 1); }; // 48 = the padding on both sides
+  const pick = z => { auto.current = false; setZoom(z); };
+  useLayoutEffect(() => {
+    spread ? pick(1) : fit();
+    const again = () => { if (auto.current) fit(); };
+    addEventListener('resize', again);
+    return () => removeEventListener('resize', again);
+  }, [device, sample, spread]);
   // A pinch on a touchpad arrives as a wheel event with ctrlKey set. React's onWheel can't stop the browser from zooming the whole page.
   useEffect(() => {
     const view = box.current, stage = view.firstChild;
@@ -78,7 +85,7 @@ export default function Preview({ m }) {
       if (!e.ctrlKey) return;
       e.preventDefault();
       const a = stage.getBoundingClientRect(), step = Math.exp(-Math.max(-10, Math.min(10, e.deltaY)) / 100);
-      flushSync(() => setZoom(z => Math.max(Math.min(z, zooms[0]), Math.min(zooms.at(-1), z * step))));
+      flushSync(() => pick(z => Math.max(Math.min(z, zooms[0]), Math.min(zooms.at(-1), z * step))));
       const b = stage.getBoundingClientRect(), k = b.width / a.width; // keep the spot under the cursor in place
       view.scrollLeft += b.left + (e.clientX - a.left) * k - e.clientX;
       view.scrollTop += b.top + (e.clientY - a.top) * k - e.clientY;
@@ -91,7 +98,7 @@ export default function Preview({ m }) {
       <div className="k-bar">
         <h2>{page.name}</h2><p>{about(m, page)}</p>
         {docs && <div className="k-two" role="group" aria-label="What to show">{['Details', 'Preview'].map((t, i) => <button key={t} aria-pressed={m.demo === !!i} onClick={() => m.ui({ demo: !!i })}>{t}</button>)}</div>}
-        <span className="k-sel k-zoom"><select aria-label="Zoom" value={percent} onChange={e => setZoom(e.target.value / 100)}>{[...new Set([...zooms.map(z => z * 100), percent])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n}%</option>)}</select><Icon size={14} d={down} /></span>
+        <span className="k-sel k-zoom"><select aria-label="Zoom" value={percent} onChange={e => pick(e.target.value / 100)}>{[...new Set([...zooms.map(z => z * 100), percent])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n}%</option>)}</select><Icon size={14} d={down} /></span>
       </div>
       <div className="k-view" id="view" ref={box} tabIndex={0} role="region" aria-label="Preview"><div id="stage" style={{ zoom, width: !sample ? zoom * 100 + '%' : device ? wide : `max(${wide}px, ${zoom * 100}%)` }}><Fragment key={fresh}>
         <div hidden={view !== 'over'}><Bakery /></div>

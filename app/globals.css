@@ -127,5 +127,4 @@ h1,h2,h3,p,dl,dd{margin:0}button,input,select{font:inherit;color:inherit}
 @container(max-width:600px){#land nav span{display:none}#land footer{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 pre{margin:0 0 12px;padding:16px;border:1px solid var(--line);border-radius:8px;overflow-x:auto;font-size:14px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :root[data-wait] body{visibility:hidden}
