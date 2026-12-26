@@ -66,8 +66,9 @@ export const SearchOrders = ({ label, boxes }) => {
   const [find, setFind] = useState('');
   return <><Search aria-label={label} value={find} onChange={e => setFind(e.target.value)} /><Orders boxes={boxes} find={find} /></>;
 };
+export const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const Months = ({ values, color }) => (
-  <div className="months">{['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => <div key={m}><i style={{ height: values[i] + '%', background: color?.(i) }} />{m}</div>)}</div>
+  <div className="months">{months.map((m, i) => <div key={m}><i style={{ height: values[i] + '%', background: color?.(i) }} />{m}</div>)}</div>
 );
 // Links in the samples lead nowhere.
 export const stay = e => { if (e.target.closest('a')) e.preventDefault(); };

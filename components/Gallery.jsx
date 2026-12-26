@@ -23,7 +23,7 @@ const Messages = () => {
 };
 
 // Every shadcn/ui component: [group, [[name, sample], ...]].
-const groups = [
+export const groups = [
   ['Buttons and actions', [
     ['Button', <Set><B c="main">Order now</B><B c="sec">Secondary</B><B>Outline</B><B c="ghost">Ghost</B><B c="del">Delete</B><B c="link">Link</B><B disabled>Sold out</B></Set>],
     ['Icon Button', <Set><IconB d={plus} label="Add" c="main" /><IconB d={heart} label="Save" c="sec" /><IconB d={more} label="More" /><IconB d={cross} label="Close" c="ghost" /><IconB d={trash} label="Delete" c="del" /><B c="main"><Icon d={plus} /> Add bread</B></Set>],
@@ -110,16 +110,14 @@ const groups = [
     ['Direction', <div dir="rtl" lang="ar"><Panel><h5>مرحبا بك</h5><B c="main">تسجيل الدخول</B></Panel></div>],
   ]],
 ];
-const slug = s => 'g-' + s.toLowerCase().replace(/ /g, '-');
-
-export default memo(function Gallery() {
-  return <>
-    <nav className="jump" id="jump" aria-label="Component groups">{groups.map(([g]) => <a key={g} href={'#' + slug(g)}>{g}</a>)}</nav>
+// only is the number of the group to show, 0 for all of them.
+export default memo(function Gallery({ only }) {
+  return (
     <div id="gallery" onClick={stay}>
-      {groups.map(([g, list]) => <section key={g}>
-        <h3 className="group" id={slug(g)}>{g}</h3>
+      {groups.map(([g, list], i) => <section key={g} hidden={only > 0 && only !== i + 1}>
+        <h3 className="group" hidden={only > 0}>{g}</h3>
         <div className="ui">{list.map(([name, sample]) => <div key={name} className="tile"><h4>{name}</h4><div>{sample}</div></div>)}</div>
       </section>)}
     </div>
-  </>;
+  );
 });

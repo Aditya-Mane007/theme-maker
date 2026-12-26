@@ -1,24 +1,22 @@
 import { useState } from 'react';
-import { flushSync } from 'react-dom';
-import { check, isCalm } from '../lib/theme';
-import { colorName, hints, menu, opts } from '../lib/settings';
-import { Icon } from './Kit';
+import { STEPS, check, contrast, isCalm, parse, styles, textOn } from '../lib/theme';
+import { colorName, design, hints, opts, pages, word } from '../lib/settings';
+import CopyButton from './CopyButton';
+import { Icon, plus } from './Kit';
 
-const Swatches = ({ colors }) => <i>{colors.map((c, i) => <b key={i} style={{ background: c }} />)}</i>;
+export const down = 'M6 9l6 6 6-6';
+export const Swatches = ({ colors }) => <i className="k-sw">{colors.map((c, i) => <b key={i} style={{ background: c }} />)}</i>;
+export const good = ['page backgrounds', 'cards and rows', 'badges and hover', 'borders and lines', 'charts, small art', 'icons, large text', 'main buttons', 'button hover', 'text on light shades', 'headings', 'dark backgrounds'];
 
 function StylePanel({ m }) {
-  const name = m.name.trim();
+  const [text, setText] = useState('#0F766E'), color = parse(text);
   return <>
-    <h2>Your themes</h2>
-    <form id="keep" onSubmit={e => { e.preventDefault(); m.save(); }}>
-      <label htmlFor="tname">Name this theme</label>
-      <input id="tname" maxLength={40} autoComplete="off" spellCheck={false} placeholder="My website" value={m.name} onChange={e => m.setName(e.target.value)} />
-      <button id="save" disabled={!name}>{m.saved.some(t => t.name === name) ? 'Update' : 'Save'}</button>
+    <form className="k-s" onSubmit={e => { e.preventDefault(); if (color) m.startFrom(color); }}>
+      <h2>Styles</h2>
+      <div className="k-f"><label htmlFor="own">Your own color</label><div className="k-hex"><input type="color" aria-label="Pick your color" value={(color || '#000000').toLowerCase()} onChange={e => setText(e.target.value.toUpperCase())} /><input id="own" type="text" maxLength={7} spellCheck={false} autoComplete="off" aria-invalid={!color || undefined} value={text} onChange={e => setText(e.target.value)} /></div></div>
+      <button className="k-b wide" disabled={!color}>Start from this color</button>
     </form>
-    <p id="note" role="status">{m.note.text}</p>
-    {m.note.back && <button id="putback" onClick={m.putBack}>Put it back</button>}
-    <ul id="saved">{m.saved.map(t => <li key={t.name}><button data-n={t.name} aria-pressed={m.isNow(t)} onClick={() => m.load(t.name)}><Swatches colors={t.list} /><span>{t.name}</span></button><button className="sq" data-del={t.name} aria-label={'Delete ' + t.name} onClick={() => m.remove(t.name)}>×</button></li>)}</ul>
-    <button id="generate" onClick={m.generate}>Generate a theme</button>
+    <section className="k-s"><h3>Not sure?</h3><p>Get a random theme whose colors go together.</p><button className="k-b wide" onClick={m.generate}>Generate a theme</button></section>
   </>;
 }
 
@@ -32,71 +30,87 @@ function Verdict({ list }) {
   });
   const bad = rows.filter(r => !r.ok).length;
   return (
-    <div>
-      <p id="verdict" aria-live="polite">{!rows.length ? 'One color plus grays always works' : bad ? `${bad} of ${rows.length} ${bad > 1 ? 'need' : 'needs'} a fix, done in the palette` : 'Yes, these go together'}</p>
-      <details id="why" hidden={!rows.length}><summary>See why</summary><dl id="checks">{rows.map(r => <div key={r.name}><dt>{r.name} {r.c}<span>{r.ok ? '✓ Good' : '✕ Needs a fix'}</span></dt><dd>{r.text}</dd></div>)}</dl></details>
-    </div>
+    <section className="k-s">
+      <h3 aria-live="polite">{!rows.length ? 'One color plus grays always works' : bad ? `${bad} of ${rows.length} ${bad > 1 ? 'need' : 'needs'} a fix, done in the palette` : 'Yes, these go together'}</h3>
+      <details hidden={!rows.length}><summary>See why</summary><dl>{rows.map(r => <div key={r.name}><dt>{r.name} {r.c}<span>{r.ok ? '✓ Good' : '✕ Needs a fix'}</span></dt><dd>{r.text}</dd></div>)}</dl></details>
+    </section>
   );
 }
 
 function ColorPanel({ m }) {
   return <>
-    <h2>Your colors</h2>
-    <div id="pair">{m.list.map((c, i) => {
-      const name = colorName(i), draft = m.draft?.i === i ? m.draft : null;
-      return (
-        <div key={i} className={i === m.pick ? 'half on' : 'half'}>
-          <input type="color" aria-label={'Pick ' + name} value={c.toLowerCase()} onChange={e => m.setColor(i, e.target.value)} />
-          <button id={'n' + i} aria-pressed={i === m.pick} onClick={() => m.selectColor(i)}><span>{name}</span><Swatches colors={m.looks.shades[i][1]} /></button>
-          <input type="text" id={'t' + i} maxLength={7} spellCheck={false} autoComplete="off" aria-label={name + ' as a code'} aria-describedby="err" aria-invalid={draft?.bad || undefined}
-            value={draft ? draft.text : c} onChange={e => m.setColor(i, e.target.value, true)} onBlur={m.endTyping} onKeyDown={e => e.key === 'Enter' && m.endTyping()} />
-        </div>
-      );
-    })}</div>
-    <div className="two2"><button id="add" disabled={m.full} onClick={m.addColor}>Add a color</button><button id="remove" hidden={!m.pick} onClick={m.removeColor}>Remove {m.pickName.toLowerCase()}</button></div>
-    <p id="err" role="alert">{m.draft?.bad ? 'That isn’t a hex color. Use a form like #2563EB.' : ''}</p>
+    <section className="k-s">
+      <div className="k-sh"><h2>Colors</h2>{m.isOff('colors') && <button className="k-b" onClick={m.resetColors}>Reset</button>}</div>
+      {m.list.map((c, i) => {
+        const name = colorName(i), low = name.toLowerCase(), draft = m.draft?.i === i ? m.draft : null, on = i === m.pick, all = m.looks.shades[i][1], k = all.indexOf(c);
+        return (
+          <div key={i}>
+            <div className="k-c">
+              <button id={'n' + i} aria-expanded={on} onClick={() => m.selectColor(i)}>{name}</button>
+              <div className="k-hex">
+                <input type="color" aria-label={'Pick ' + low} value={c.toLowerCase()} onChange={e => m.setColor(i, e.target.value)} />
+                <input type="text" maxLength={7} spellCheck={false} autoComplete="off" aria-label={name + ' as a code'} aria-describedby="err" aria-invalid={draft?.bad || undefined}
+                  value={draft ? draft.text : c} onChange={e => m.setColor(i, e.target.value, true)} onBlur={m.endTyping} onKeyDown={e => e.key === 'Enter' && m.endTyping()} />
+              </div>
+              <CopyButton key={c} text={c} className="k-sq" aria-label={'Copy ' + low} icon="M9 9h11v11H9zM5 15H4V4h11v1" />
+            </div>
+            {on && <>
+              <div className="k-ramp">{all.map((s, n) => <button key={n} aria-label={`${name} ${STEPS[n]}, good for ${good[n]}`} aria-pressed={n === k} style={{ background: s, color: textOn(s) }} onClick={() => m.setShade(i, s)}>{STEPS[n]}</button>)}</div>
+              <p className="k-used" aria-live="polite">{STEPS[k]}, used for {i > 1 ? 'tags and charts' : i ? m.type.bar ? 'the header and footer' : 'nothing yet, the header is plain' : 'buttons and links'}. {textOn(c) === '#FFFFFF' ? 'White' : 'Black'} text on it, {(Math.floor(contrast(c, textOn(c)) * 10) / 10).toFixed(1)}:1.</p>
+            </>}
+          </div>
+        );
+      })}
+      <p id="err" role="alert">{m.draft?.bad ? 'That isn’t a hex color. Use a form like #2563EB.' : ''}</p>
+      <div className="k-row"><button className="k-b" disabled={m.full} onClick={m.addColor}><Icon size={14} d={plus} />Add a color</button>{m.pick > 0 && <button className="k-b" aria-label={'Remove ' + colorName(m.pick).toLowerCase()} onClick={m.removeColor}>Remove</button>}</div>
+    </section>
     <Verdict list={m.list} />
-    <h2>Suggested palettes</h2>
-    <div id="ideas">{m.picks.map(p => <button key={p.name} aria-pressed={m.same(p.list)} onClick={() => m.usePalette(p.list)}><Swatches colors={p.list} /><span>{p.name}<small>{p.why}</small></span></button>)}</div>
-    <button id="mine" hidden={!m.mine || !m.picks.some(p => m.same(p.list))} onClick={m.backToMine}>Back to my colors</button>
-  </>;
-}
-
-function Field({ m, k, on }) {
-  const [label, choices] = opts[k];
-  return (
-    <div className={on ? 'field on' : 'field'} data-f={k}>
-      <div><label htmlFor={'o-' + k}>{label}</label><button className="link" data-r={k} hidden={!m.isOff(k)} aria-label={'Reset ' + label.toLowerCase()} onClick={() => m.reset(k)}>Reset</button></div>
-      <span><select id={'o-' + k} name={k} value={m.val(k)} onChange={e => m.choose(k, e.target.value)}>{choices.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select><Icon size={18} d="M6 9l6 6 6-6" /></span>
-    </div>
-  );
-}
-
-// The left menu and the options next to it.
-export default function Settings({ m, top }) {
-  const [text, setText] = useState(''), find = text.trim().toLowerCase();
-  const found = menu.map(([p, n, d, keys]) => [p, n, d, find ? keys.filter(k => ` ${opts[k][0]} ${opts[k][2]}`.toLowerCase().includes(' ' + find)) : keys]).filter(g => g[3].length);
-  const open = (tab, at) => {
-    flushSync(() => m.ui({ tab, at, view: 'own', last: 'own' }));
-    top(); document.getElementById('panels').scrollTop = 0;
-    document.querySelector('.field.on')?.scrollIntoView({ block: 'nearest' });
-  };
-  return <>
-    <nav className="nav" aria-label="All settings">
-      <label><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg><input type="search" id="find" aria-label="Search settings" placeholder="Search" autoComplete="off" value={text} onChange={e => setText(e.target.value)} /></label>
-      <div id="none" hidden={found.length > 0}><p role="status">{found.length ? '' : `No setting called “${text.trim()}”.`}</p><button className="link" onClick={() => { flushSync(() => setText('')); document.getElementById('find').focus(); }}>Show all settings</button></div>
-      <div id="menu">{found.map(([p, n, d, keys]) => <button key={p} data-t={p} aria-pressed={p === m.tab} onClick={() => open(p, keys[0])}><Icon size={20} d={d} /><span>{n}</span><small>{keys.length}<i className="vh"> setting{keys.length > 1 ? 's' : ''}</i></small></button>)}</div>
-    </nav>
-    <section className="opts" id="panels" aria-label="Theme settings">
-      {menu.map(([p, n, , keys]) => (
-        <div key={p} data-p={p} hidden={p !== m.tab}>
-          {p === 'style' && <StylePanel m={m} />}
-          {p === 'color' && <ColorPanel m={m} />}
-          {keys.filter(k => opts[k][1].length).map(k => <Field key={k} m={m} k={k} on={!!find && k === m.at} />)}
-          {hints[p] && <p>{hints[p]}</p>}
-          <button data-all={p} hidden={!keys.some(m.isOff)} onClick={() => m.resetAll(p)}>Reset {n}</button>
-        </div>
-      ))}
+    <section className="k-s">
+      <h3>Suggested palettes</h3>
+      <div className="k-pals">{m.picks.map(p => <button key={p.name} className="k-pal" aria-pressed={m.same(p.list)} onClick={() => m.usePalette(p.list)}><Swatches colors={p.list} /><span>{p.name}<small>{p.why}</small></span></button>)}</div>
+      {m.mine && m.picks.some(p => m.same(p.list)) && <button className="k-b wide" onClick={m.backToMine}>Back to my colors</button>}
     </section>
   </>;
+}
+
+const Field = ({ m, k }) => (
+  <div className="k-f">
+    <span><label htmlFor={'o-' + k}>{opts[k][0]}</label>{m.isOff(k) && <button className="k-sq" aria-label={'Reset ' + opts[k][0].toLowerCase()} title="Reset" onClick={() => m.reset(k)}><Icon size={14} d="M4 5v5h5M4.5 10a8 8 0 1 1-.5 4" /></button>}</span>
+    <span className="k-sel"><select id={'o-' + k} value={m.type[k]} onChange={e => m.choose(k, e.target.value)}>{opts[k][1].map(([v]) => <option key={v} value={v}>{word(k, v)}</option>)}</select><Icon size={14} d={down} /></span>
+  </div>
+);
+
+const Row = ({ name, go, children }) => <button className="k-k" onClick={go}><span>{name}</span><b>{children}</b></button>;
+function Summary({ m, go }) {
+  const { type } = m, style = styles[m.from][0];
+  return <>
+    <section className="k-s">
+      <h2>Theme</h2>
+      <Row name="Style" go={() => go('style')}>{style}</Row>
+      {m.list.map((c, i) => <Row key={i} name={colorName(i)} go={() => { m.selectColor(i); go('color'); }}><i className="k-dot" style={{ background: c }} />{c}</Row>)}
+      {[['Heading font', 'head', 'text'], ['Body font', 'body', 'text'], ['Corner radius', 'r', 'layout'], ['Shadows', 'shadow', 'layout'], ['Main button', 'btn', 'button']].map(([n, k, page]) => <Row key={k} name={n} go={() => go(page, k)}>{word(k, type[k])}</Row>)}
+    </section>
+    <section className="k-s">
+      <h3>Changes from {style}</h3>
+      {design.slice(1).map(p => <Row key={p.id} name={p.id === 'c0' ? 'Components' : p.name} go={() => go(p.id)}>{p.keys.filter(m.isOff).length}</Row>)}
+    </section>
+  </>;
+}
+
+// The settings on the right, for the page picked in the list.
+export default function Settings({ m, go, getCode }) {
+  const page = pages.find(p => p.id === m.page), keys = page.keys.filter(k => opts[k][1].length), off = keys.filter(m.isOff), next = page.part ? null : design[design.indexOf(page) + 1];
+  return (
+    <aside className="k-side" id="panel" aria-label="Settings">
+      {!page.keys.length && <Summary m={m} go={go} />}
+      {page.id === 'style' && <StylePanel m={m} />}
+      {page.id === 'color' && <ColorPanel m={m} />}
+      {keys.length > 0 && <section className="k-s">
+        <div className="k-sh"><h2>{page.id === 'color' ? 'Where they go' : page.name}</h2>{off.length > 0 && <button className="k-b" onClick={() => m.resetAll(keys)}>Reset</button>}</div>
+        {keys.map(k => <Field key={k} m={m} k={k} />)}
+        {hints[page.id] && <p>{hints[page.id]}</p>}
+      </section>}
+      <div className="k-next"><button className="k-b wide" onClick={next ? () => go(next.id) : getCode}>Next: {next ? next.id === 'c0' ? 'Components' : next.name : 'Get code'}<Icon size={14} d="M5 12h14M13 6l6 6-6 6" /></button></div>
+    </aside>
+  );
 }

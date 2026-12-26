@@ -1,7 +1,7 @@
 // Run: node test.js
 import assert from 'node:assert/strict';
 import { parse, hsl, hex, contrast, check, palette, partner, isCalm, extra, ideas, libs, textOn, fonts, family, fontLink, button, styles, basic, putTheme, theme, ramps, shades, STEPS, parts, shadcnParts, lum } from './lib/theme.js';
-import { clean } from './lib/settings.js';
+import { clean, opts, pages } from './lib/settings.js';
 
 assert.equal(contrast('#000000', '#FFFFFF').toFixed(2), '21.00');
 assert.equal(parse('f00'), '#FF0000');
@@ -89,4 +89,6 @@ assert.equal(clean(null), null);
 assert.equal(clean({ list: ['nope', 5] }), null);
 const kept = clean({ list: ['#c2410c', 'nope'], own: ['#123456'], type: { r: 12, bs: 999, head: 'Comic' }, from: 99 });
 assert.deepEqual([kept.list, kept.own, kept.from, kept.type.r, kept.type.bs, kept.type.head], [['#C2410C'], ['#C2410C'], 0, 12, basic.bs, basic.head]);
+// Pages: every setting can be reached, and no page lists one that does not exist.
+assert.deepEqual([...new Set(pages.flatMap(p => p.keys))].sort(), Object.keys(opts).sort());
 console.log('ok', all.length ** 2, 'pairs, light and dark');
