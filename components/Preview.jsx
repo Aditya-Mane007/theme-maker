@@ -32,7 +32,7 @@ function Shades({ m }) {
   return (
     <section hidden={m.tab !== 'color'} aria-labelledby="rname">
       <div className="sh-top"><h2 id="rname">{m.pickName} shades</h2><span>11 shades, made from your color. Click one to use it.</span></div>
-      <div id="ramp">{all.map((s, k) => <button key={k} aria-pressed={k === i} aria-label={`${m.pickName} ${STEPS[k]}, ${s}`} style={{ background: s, color: textOn(s) }} onClick={() => m.setShade(s)}><span><b>{STEPS[k]}</b>{k === i ? 'In use' : k === yours ? 'Yours' : ''}</span><code>{s.slice(1)}</code></button>)}</div>
+      <div id="ramp">{all.map((s, k) => <button key={k} aria-pressed={k === i} style={{ background: s, color: textOn(s) }} onClick={() => m.setShade(s)}><span><b>{STEPS[k]}</b>{k === i ? 'In use' : k === yours ? 'Yours' : ''}</span><code>{s.slice(1)}</code></button>)}</div>
       <div id="shade" aria-live="polite"><i style={{ background: c, color: textOn(c) }}>Aa</i>{info.map(([k, v], n) => <span key={n}><small>{k}</small>{v}</span>)}<CopyButton key={c} text={c} /></div>
     </section>
   );

@@ -85,7 +85,7 @@ export default function Settings({ m, top }) {
     <nav className="nav" aria-label="All settings">
       <label><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg><input type="search" id="find" aria-label="Search settings" placeholder="Search" autoComplete="off" value={text} onChange={e => setText(e.target.value)} /></label>
       <div id="none" hidden={found.length > 0}><p role="status">{found.length ? '' : `No setting called “${text.trim()}”.`}</p><button className="link" onClick={() => { flushSync(() => setText('')); document.getElementById('find').focus(); }}>Show all settings</button></div>
-      <div id="menu">{found.map(([p, n, d, keys]) => <button key={p} data-t={p} aria-pressed={p === m.tab} aria-label={`${n}, ${keys.length} setting${keys.length > 1 ? 's' : ''}`} onClick={() => open(p, keys[0])}><Icon size={20} d={d} /><span>{n}</span><small>{keys.length}</small></button>)}</div>
+      <div id="menu">{found.map(([p, n, d, keys]) => <button key={p} data-t={p} aria-pressed={p === m.tab} onClick={() => open(p, keys[0])}><Icon size={20} d={d} /><span>{n}</span><small>{keys.length}<i className="vh"> setting{keys.length > 1 ? 's' : ''}</i></small></button>)}</div>
     </nav>
     <section className="opts" id="panels" aria-label="Theme settings">
       {menu.map(([p, n, , keys]) => (
