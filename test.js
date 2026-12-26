@@ -1,7 +1,7 @@
 // Run: node test.js
-const assert = require('assert');
-const src = require('fs').readFileSync(__dirname + '/index.html', 'utf8').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const { parse, hsl, hex, contrast, check, palette, partner, isCalm, extra, ideas, libs, textOn, fonts, family, fontLink, button, styles, basic, putTheme, theme, ramps, shades, STEPS, parts, shadcnParts, lum } = new Function(src + ';return{parse,hsl,hex,contrast,check,palette,partner,isCalm,extra,ideas,libs,textOn,fonts,family,fontLink,button,styles,basic,putTheme,theme,ramps,shades,STEPS,parts,shadcnParts,lum}')();
+import assert from 'node:assert/strict';
+import { parse, hsl, hex, contrast, check, palette, partner, isCalm, extra, ideas, libs, textOn, fonts, family, fontLink, button, styles, basic, putTheme, theme, ramps, shades, STEPS, parts, shadcnParts, lum } from './lib/theme.js';
+import { clean } from './lib/settings.js';
 
 assert.equal(contrast('#000000', '#FFFFFF').toFixed(2), '21.00');
 assert.equal(parse('f00'), '#FF0000');
@@ -84,4 +84,9 @@ const v = { bg: 'a', dark: 'b', border: 'c', muted: '--d' };
 assert.equal(parts(basic, shadcnParts, v).length, 0);
 for (const [k, list] of Object.entries({ line: [0, 2], box: ['fill', 'under'], card: ['flat', 'tint'], table: ['stripe', 'tight'], menu: ['lines', 'tight'], dialog: ['center', 'wide'], tabs: ['box', 'fill'] }))
   for (const x of list) assert(parts({ ...basic, [k]: x }, shadcnParts, v).length, k + ' ' + x);
+// Saved work: damaged values fall back to safe ones, good ones are kept.
+assert.equal(clean(null), null);
+assert.equal(clean({ list: ['nope', 5] }), null);
+const kept = clean({ list: ['#c2410c', 'nope'], own: ['#123456'], type: { r: 12, bs: 999, head: 'Comic' }, from: 99 });
+assert.deepEqual([kept.list, kept.own, kept.from, kept.type.r, kept.type.bs, kept.type.head], [['#C2410C'], ['#C2410C'], 0, 12, basic.bs, basic.head]);
 console.log('ok', all.length ** 2, 'pairs, light and dark');
