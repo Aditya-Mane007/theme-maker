@@ -9,7 +9,7 @@ button:disabled{opacity:.5;cursor:default}button:hover:enabled{border-color:var(
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 header svg,.nav svg,.field svg,.opts>div>button svg,.zoom svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 header{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:12px 20px}header>div{display:flex;align-items:center;gap:4px}
-.brand,.tools{flex:1 1 260px}.tools{justify-content:flex-end}.brand svg{stroke:none}.brand h1{margin:0 8px 0 12px;white-space:nowrap}#which{height:44px;max-width:170px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-overflow:ellipsis}
+.brand,.tools{flex:1 1 260px}.tools{justify-content:flex-end}.brand img{flex:none}.brand h1{flex:none;margin:0 8px 0 12px;white-space:nowrap}#which{height:44px;min-width:0;max-width:170px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-overflow:ellipsis}
 .sq{width:44px;padding:0;display:grid;place-items:center;border-color:transparent;background:none}#mode[aria-pressed=true]{background:var(--side)}
 #views{gap:2px;padding:4px;max-width:100%;overflow-x:auto;border-radius:8px;background:var(--side)}#views button{flex:none;border-color:transparent;padding:0 18px;background:none;color:var(--soft)}#views [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}#views :focus-visible{outline-offset:-2px}
 #getcode,#generate{background:var(--ink);color:var(--on)}#getcode{margin-left:8px}#getcode:hover,#generate:hover{opacity:.85}
