@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { firstCss } from '../lib/look';
 import { site } from '../lib/site';
 import './globals.css';
@@ -20,13 +21,16 @@ const about = {
   offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
 };
 
-// Someone with a theme in progress waits for it here, instead of first seeing the default one.
-const wait = "try{if(localStorage.getItem('theme-maker'))document.documentElement.dataset.wait=''}catch{}";
+// Someone with a theme in progress waits for it here, instead of first seeing the default one. Only the app's own page ends the wait.
+const wait = "try{if(location.pathname==='/'&&localStorage.getItem('theme-maker'))document.documentElement.dataset.wait=''}catch{}";
 
-export default function Layout({ children }) {
+const css = firstCss();
+
+export default async function Layout({ children }) {
+  const nonce = (await headers()).get('x-nonce');
   return (
     <html lang="en" suppressHydrationWarning>
-      <head><style id="partcss" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: firstCss() }} /><script dangerouslySetInnerHTML={{ __html: wait }} /><link rel="stylesheet" href={fonts} precedence="default" /></head>
+      <head><style id="partcss" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: css }} /><script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: wait }} /><link rel="stylesheet" href={fonts} precedence="default" /></head>
       <body>{children}<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} /></body>
     </html>
   );
